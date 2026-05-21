@@ -56,17 +56,20 @@ def test_full_consultation():
     is_final = 'report' in data or data.get('next_action') == 'final'
     
     if is_final:
-        print("   ✅ Got final response!")
+        print("   [OK] Got final response!")
         if 'report' in data:
-            print(f"   ✅ Has 'report' field (length: {len(data['report'])} chars)")
+            print(f"   [OK] Has 'report' field (length: {len(data['report'])} chars)")
             print("\n   Report preview:")
-            print("   " + data['report'][:300].replace('\n', '\n   '))
+            preview = data['report'][:300].replace('\n', '\n   ')
+            # Fallback to ascii representation to avoid terminal encoding errors
+            preview_clean = preview.encode('ascii', errors='replace').decode('ascii')
+            print("   " + preview_clean)
             print("   ...")
         else:
-            print("   ❌ No 'report' field in response!")
+            print("   [ERROR] No 'report' field in response!")
             print(f"   Response data: {json.dumps(data, indent=2)[:500]}")
     else:
-        print(f"   ❌ Expected final response but got: {data}")
+        print(f"   [ERROR] Expected final response but got: {data}")
     
     print("\n" + "=" * 60)
     print("Test completed!")

@@ -1,6 +1,23 @@
 const FinalReport = ({ report }) => {
   const handleDownload = () => {
-    console.log('Download report:', report);
+    let textToDownload = '';
+    if (typeof report === 'string') {
+      textToDownload = report;
+    } else if (typeof report === 'object' && report !== null) {
+      textToDownload = Object.entries(report)
+        .map(([key, value]) => `${key}:\n${typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}`)
+        .join('\n\n');
+    } else {
+      textToDownload = 'No report available';
+    }
+
+    const element = document.createElement('a');
+    const file = new Blob([textToDownload], { type: 'text/plain;charset=utf-8' });
+    element.href = URL.createObjectURL(file);
+    element.download = `LawMate_AI_Report_${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
   };
 
   const renderReport = () => {
